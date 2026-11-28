@@ -23,13 +23,21 @@ public class VintageResourcifyApiPlugin {
     public static final String MODID = "vrap";
     public static final String NAME = "Vintage Resourcify API Plugin";
     public static final String VINTAGE_RESOURCIFY_MODID = "vintage-resourcify";
-    public static final String RESOURCIFY_DEPENDENCIES = "required-after:" + VINTAGE_RESOURCIFY_MODID + "@[1.0.6,);";
+    // No minimum version: Resourcify snapshots report their commit hash, which Forge ranks below any release. Builds
+    // older than 1.0.6 lack the API package instead, and preInit skips them
+    public static final String RESOURCIFY_DEPENDENCIES = "required-after:" + VINTAGE_RESOURCIFY_MODID + ";";
+    private static final String RESOURCIFY_API = "industries/angelic/vintageresourcify/config/Config.class";
     public static final Logger LOG = LogManager.getLogger(MODID);
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        LOG.info("Found Vintage Resourcify using mod id {}", VINTAGE_RESOURCIFY_MODID);
         VrapConfig.load(event.getSuggestedConfigurationFile());
+        if (VintageResourcifyApiPlugin.class.getClassLoader()
+            .getResource(RESOURCIFY_API) == null) {
+            LOG.error("This Vintage Resourcify is older than 1.0.6, which VRAP needs; use VRAP 1.0.1 with it");
+            return;
+        }
+        LOG.info("Found Vintage Resourcify using mod id {}", VINTAGE_RESOURCIFY_MODID);
         CurseTokenProvider.registerResourcifyConfigHook();
         CurseTokenProvider.fetchAndApplyAsync("game boot");
     }
